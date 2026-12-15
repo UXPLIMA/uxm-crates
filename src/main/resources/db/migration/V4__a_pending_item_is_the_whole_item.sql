@@ -1,0 +1,14 @@
+-- A pending reward holds the item, not a summary of it.
+--
+-- The item columns beside this one are seven fields, and an item is more than seven fields: an
+-- enchantment, an armour trim, a potion, a stored enchantment on a book, a damaged tool. A player
+-- whose inventory was full would have been handed the summary on their next join, so the crate
+-- that gave them a Sharpness V sword would have paid out a plain one.
+--
+-- The block is the item as the crate file spells it, in the vocabulary uxmLib's item reader takes.
+-- Empty or absent means the seven fields are the whole of it, which is the ordinary reward.
+--
+-- The column has no default and may hold NULL: MySQL refuses a default on a text column, and
+-- SQLite refuses a column that is NOT NULL without one, so a row held before this step reads as
+-- plain.
+ALTER TABLE {prefix}pending_item ADD COLUMN written TEXT;
