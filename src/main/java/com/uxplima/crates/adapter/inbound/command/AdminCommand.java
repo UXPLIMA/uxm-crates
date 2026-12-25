@@ -27,6 +27,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
 import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.language.LanguageChoices;
@@ -34,7 +35,7 @@ import com.uxplima.uxmlib.text.language.LanguageNames;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmcrates", description = "Administer the plugin")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmcrates", description = "Manage the crates")
 public final class AdminCommand {
 
     public static final String KEY = "uxmcrates";
@@ -83,7 +84,7 @@ public final class AdminCommand {
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
     }
 
-    @FromConfig(value = "key", fallbackName = "key", description = "Work with the keys")
+    @FromConfig(value = "key", fallbackName = "key", description = "Manage keys")
     @Permission("uxmcrates.admin.key")
     public void keyBranch(Sender sender) {
         messages.send(sender.bukkit(), Keys.USAGE);
@@ -99,10 +100,7 @@ public final class AdminCommand {
         administration.giveKey(sender.bukkit(), player, key, amount);
     }
 
-    @FromConfig(
-            value = "key-giveitem",
-            fallbackName = "key giveitem",
-            description = "Give a player the item form of a key")
+    @FromConfig(value = "key-giveitem", fallbackName = "key giveitem", description = "Give a player a key as an item")
     @Permission("uxmcrates.admin.key.giveitem")
     public void keyGiveItem(
             Sender sender,
@@ -122,7 +120,7 @@ public final class AdminCommand {
         administration.takeKey(sender.bukkit(), player, key, amount);
     }
 
-    @FromConfig(value = "key-set", fallbackName = "key set", description = "Write a player's key balance")
+    @FromConfig(value = "key-set", fallbackName = "key set", description = "Set how many keys a player has")
     @Permission("uxmcrates.admin.key.set")
     public void keySet(
             Sender sender,
@@ -132,7 +130,7 @@ public final class AdminCommand {
         administration.setKey(sender.bukkit(), player, key, amount);
     }
 
-    @FromConfig(value = "key-giveall", fallbackName = "key giveall", description = "Give every online player keys")
+    @FromConfig(value = "key-giveall", fallbackName = "key giveall", description = "Give keys to everyone online")
     @Permission("uxmcrates.admin.key.giveall")
     public void keyGiveAll(
             Sender sender, @Arg("key") @SuggestUsing(KeySuggestions.KEY) String key, @Arg("amount") int amount) {
@@ -142,7 +140,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "key-giveoffline",
             fallbackName = "key giveoffline",
-            description = "Give keys to a player who is away")
+            description = "Give keys to an offline player")
     @Permission("uxmcrates.admin.key.giveoffline")
     public void keyGiveOffline(
             Sender sender,
@@ -152,7 +150,7 @@ public final class AdminCommand {
         administration.giveKey(sender.bukkit(), player, key, amount);
     }
 
-    @FromConfig(value = "key-ledger", fallbackName = "key ledger", description = "Read a player's key movements")
+    @FromConfig(value = "key-ledger", fallbackName = "key ledger", description = "Show a player's key history")
     @Permission("uxmcrates.admin.key.ledger")
     public void keyLedger(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String player) {
         administration.ledger(sender.bukkit(), player);
@@ -177,13 +175,16 @@ public final class AdminCommand {
         administration.stopEnvoy(sender.bukkit(), envoy);
     }
 
-    @FromConfig(value = "envoy-list", fallbackName = "envoy list", description = "List the envoys and their next run")
+    @FromConfig(
+            value = "envoy-list",
+            fallbackName = "envoy list",
+            description = "List the envoys and when they run next")
     @Permission("uxmcrates.admin.envoy")
     public void envoyList(Sender sender) {
         administration.listEnvoys(sender.bukkit());
     }
 
-    @FromConfig(value = "tool", fallbackName = "tool", description = "Take the link tool for a crate")
+    @FromConfig(value = "tool", fallbackName = "tool", description = "Get the tool that links blocks to a crate")
     @Permission("uxmcrates.admin.place")
     @PlayerOnly
     public void tool(Sender sender, @Arg("crate") @SuggestUsing(CrateSuggestions.KEY) String crate) {
@@ -200,7 +201,10 @@ public final class AdminCommand {
         administration.remove(player(sender));
     }
 
-    @FromConfig(value = "forceopen", fallbackName = "forceopen", description = "Open a crate for a player with no key")
+    @FromConfig(
+            value = "forceopen",
+            fallbackName = "forceopen",
+            description = "Open a crate for a player without a key")
     @Permission("uxmcrates.admin.forceopen")
     public void forceOpen(
             Sender sender,
@@ -216,7 +220,7 @@ public final class AdminCommand {
         administration.forced(sender.bukkit(), player, crate);
     }
 
-    @FromConfig(value = "reset", fallbackName = "reset", description = "Reset a limit or a wait")
+    @FromConfig(value = "reset", fallbackName = "reset", description = "Reset a limit or a cooldown")
     @Permission("uxmcrates.admin.reset")
     public void resetBranch(Sender sender) {
         messages.send(sender.bukkit(), Keys.USAGE);
@@ -225,7 +229,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "reset-cooldown",
             fallbackName = "reset cooldown",
-            description = "Clear one player's wait on one crate")
+            description = "Clear a player's cooldown on a crate")
     @Permission("uxmcrates.admin.reset.cooldown")
     public void resetCooldown(
             Sender sender,
@@ -237,7 +241,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "reset-player-limit",
             fallbackName = "reset player-limit",
-            description = "Clear one player's win counts on every reward of one crate")
+            description = "Clear a player's win counts on a crate")
     @Permission("uxmcrates.admin.reset.player-limit")
     public void resetPlayerLimit(
             Sender sender,
@@ -249,13 +253,13 @@ public final class AdminCommand {
     @FromConfig(
             value = "reset-global-limit",
             fallbackName = "reset global-limit",
-            description = "Clear the server's win counts on every reward of one crate")
+            description = "Clear the server's win counts on a crate")
     @Permission("uxmcrates.admin.reset.global-limit")
     public void resetGlobalLimit(Sender sender, @Arg("crate") @SuggestUsing(CrateSuggestions.KEY) String crate) {
         administration.resetGlobalLimit(sender.bukkit(), crate);
     }
 
-    @FromConfig(value = "reroll", fallbackName = "reroll", description = "Work with the rerolls")
+    @FromConfig(value = "reroll", fallbackName = "reroll", description = "Manage rerolls")
     @Permission("uxmcrates.admin.reroll")
     public void rerollBranch(Sender sender) {
         messages.send(sender.bukkit(), Keys.USAGE);
@@ -268,7 +272,7 @@ public final class AdminCommand {
         administration.grantReroll(sender.bukkit(), player, amount);
     }
 
-    @FromConfig(value = "log", fallbackName = "log", description = "Ask the log a question")
+    @FromConfig(value = "log", fallbackName = "log", description = "Search the log")
     @Permission("uxmcrates.admin.log")
     public void log(Sender sender, @Arg("field") String field, @Arg("value") String value) {
         if (sender.bukkit() instanceof Player viewer) {
@@ -284,7 +288,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(value = "editor", fallbackName = "editor", description = "Build a crate or a key from inside the game")
+    @FromConfig(value = "editor", fallbackName = "editor", description = "Edit crates and keys in game")
     @Permission("uxmcrates.admin.editor")
     @PlayerOnly
     public void editor(Sender sender) {
@@ -295,13 +299,13 @@ public final class AdminCommand {
         editor.open(player(sender));
     }
 
-    @FromConfig(value = "migrate", fallbackName = "migrate", description = "Read a crate set out of another plugin")
+    @FromConfig(value = "migrate", fallbackName = "migrate", description = "Import crates from another plugin")
     @Permission("uxmcrates.admin.migrate")
     public void migrate(Sender sender, @Arg("plugin") @SuggestUsing(MigrationSuggestions.KEY) String plugin) {
         migrations.migrate(sender.bukkit(), plugin);
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read every file again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload every file")
     @Permission("uxmcrates.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -315,7 +319,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Say how this plugin is")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmcrates.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -323,6 +327,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -331,19 +336,19 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Say which version is running")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmcrates.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
     }
 
-    @FromConfig(value = "lang", fallbackName = "lang", description = "Choose the language you read")
+    @FromConfig(value = "lang", fallbackName = "lang", description = "Show your language and the ones you can pick")
     @Permission("uxmcrates.language")
     @PlayerOnly
     public void language(Sender sender) {
@@ -355,7 +360,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHOICES, Text.component("languages", available(player)));
     }
 
-    @FromConfig(value = "lang-set", fallbackName = "lang set", description = "Read this plugin in one language")
+    @FromConfig(value = "lang-set", fallbackName = "lang set", description = "Choose the language you read")
     @Permission("uxmcrates.language")
     @PlayerOnly
     public void setLanguage(Sender sender, @Arg("language") @SuggestUsing(LanguageSuggestions.KEY) String language) {
@@ -381,7 +386,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHANGED, Text.placeholder("language", LanguageNames.of(locale)));
     }
 
-    @FromConfig(value = "lang-reset", fallbackName = "lang reset", description = "Follow your client's language again")
+    @FromConfig(value = "lang-reset", fallbackName = "lang reset", description = "Go back to your game's language")
     @Permission("uxmcrates.language")
     @PlayerOnly
     public void resetLanguage(Sender sender) {
@@ -396,7 +401,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-set-player",
             fallbackName = "lang set-player",
-            description = "Set the language another player reads")
+            description = "Set another player's language")
     @Permission("uxmcrates.admin.language")
     public void setLanguageOf(
             Sender sender,
@@ -408,7 +413,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-reset-player",
             fallbackName = "lang reset-player",
-            description = "Clear the language another player chose")
+            description = "Clear another player's language choice")
     @Permission("uxmcrates.admin.language")
     public void resetLanguageOf(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         anotherPlayer().reset(sender.bukkit(), name);
