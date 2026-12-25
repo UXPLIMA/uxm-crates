@@ -25,7 +25,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 
-@FromConfig(value = CratesCommand.KEY, fallbackName = "crates", description = "Open a crate")
+@FromConfig(value = CratesCommand.KEY, fallbackName = "crates", description = "Open the crates menu")
 public final class CratesCommand {
 
     public static final String KEY = "crates";
@@ -76,13 +76,13 @@ public final class CratesCommand {
         flow.open(player, OpenCrate.Request.byCommand(player.getUniqueId(), new CrateId(crate)), Optional.empty());
     }
 
-    @FromConfig(value = "preview", fallbackName = "preview", description = "Look inside a crate, which costs nothing")
+    @FromConfig(value = "preview", fallbackName = "preview", description = "See what a crate can give")
     @PlayerOnly
     public void preview(Sender sender, @Arg("crate") @SuggestUsing(CrateSuggestions.KEY) String crate) {
         preview.open(player(sender), new CrateId(crate));
     }
 
-    @FromConfig(value = "keys", fallbackName = "keys", description = "See the keys you hold")
+    @FromConfig(value = "keys", fallbackName = "keys", description = "See your keys")
     @PlayerOnly
     public void keys(Sender sender) {
         rewards.openKeys(player(sender));
@@ -98,13 +98,13 @@ public final class CratesCommand {
         administration.sendKey(sender.bukkit(), player, key, amount);
     }
 
-    @FromConfig(value = "claim", fallbackName = "claim", description = "Take what is waiting for you")
+    @FromConfig(value = "claim", fallbackName = "claim", description = "Take the rewards waiting for you")
     @PlayerOnly
     public void claim(Sender sender) {
         rewards.openPending(player(sender));
     }
 
-    @FromConfig(value = "massopen", fallbackName = "massopen", description = "Open every key you hold at once")
+    @FromConfig(value = "massopen", fallbackName = "massopen", description = "Use many keys at once")
     @PlayerOnly
     public void massOpen(Sender sender, @Arg("crate") @SuggestUsing(CrateSuggestions.KEY) String crate) {
         Player player = player(sender);
@@ -140,16 +140,13 @@ public final class CratesCommand {
         rewards.openBulk(player, summary);
     }
 
-    @FromConfig(value = "cost", fallbackName = "cost", description = "See what a crate costs")
+    @FromConfig(value = "cost", fallbackName = "cost", description = "See what a crate costs to open")
     @PlayerOnly
     public void cost(Sender sender, @Arg("crate") @SuggestUsing(CrateSuggestions.KEY) String crate) {
         info.openCost(player(sender), new CrateId(crate));
     }
 
-    @FromConfig(
-            value = "milestones",
-            fallbackName = "milestones",
-            description = "See where you stand on the milestones")
+    @FromConfig(value = "milestones", fallbackName = "milestones", description = "See your milestones")
     @PlayerOnly
     public void milestones(
             Sender sender, @Arg(value = "crate", optional = true) @SuggestUsing(CrateSuggestions.KEY) String crate) {
